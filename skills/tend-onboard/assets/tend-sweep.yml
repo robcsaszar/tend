@@ -19,6 +19,12 @@
 #     skill already has an open PR
 #   - nothing merges itself: a human reviews and merges every PR
 #
+# Scope guard: before the steward stages anything, a plain shell step (no
+# model) lists every path the run changed or added and fails the job if one
+# is outside what the swept skill may write. tend-tests may leave only test
+# files; tend-docs may leave nothing under src/. Nothing is committed and
+# no PR is opened when it fails.
+#
 # Consuming-repo requirements:
 #   - tend skills present at .claude/skills/tend-*  (npx skills add
 #     robcsaszar/tend) — or uncomment the plugin lines below instead.
@@ -157,6 +163,78 @@ jobs:
           claude_args: |
             --allowedTools "Read,Glob,Grep,Edit,Write,Bash(pnpm *),Bash(npx *),Bash(node *),Bash(git status*),Bash(git diff*),Bash(git log*)"
             --max-turns 50
+
+      # Scope guard: shell only, independent of the model, and it runs before
+      # anything is staged. tend-tests breaks its target function on purpose
+      # to prove the new test fails, then restores it; a run that stops in
+      # between (turn limit, crash, or the skill's own "report the tree as
+      # left") would otherwise have that break committed by the steward.
+      # A failed guard fails the job, so the steward never runs.
+      #
+      # The patterns are the skill's own write rules. If your repo keeps tests
+      # somewhere these do not match, edit the tests) patterns — do not
+      # delete the step.
+      - name: Scope guard — fail on paths the skill may not change
+        env:
+          SKILL: ${{ needs.preflight.outputs.skill }}
+          BASE_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+
+          # in_scope <path> — 0 when tend-$SKILL's own rules allow writing it.
+          in_scope() {
+            case "$SKILL" in
+              tests)
+                # Test files only: *.test.* / *.spec.* by name, or anything
+                # under a tests/, test/, or __tests__/ directory.
+                case "${1##*/}" in
+                  *.test.* | *.spec.*) return 0 ;;
+                esac
+                case "/$1" in
+                  */tests/* | */test/* | */__tests__/*) return 0 ;;
+                esac
+                return 1
+                ;;
+              docs)
+                # "NEVER touch src/ or any logic/source directory."
+                case "/$1" in
+                  */src/*) return 1 ;;
+                esac
+                return 0
+                ;;
+              *)
+                return 0
+                ;;
+            esac
+          }
+
+          # Every path that differs from the checked-out commit — modified,
+          # deleted, staged or not, committed during the run or not — plus
+          # every untracked file. Written to a file first so a failing git
+          # command stops the step instead of yielding an empty list.
+          list="$RUNNER_TEMP/tend-changed-paths"
+          git diff --name-only --no-renames -z "$BASE_SHA" > "$list"
+          git ls-files --others --exclude-standard -z >> "$list"
+
+          bad=()
+          while IFS= read -r -d '' path; do
+            in_scope "$path" || bad+=("$path")
+          done < "$list"
+
+          if [ "${#bad[@]}" -eq 0 ]; then
+            echo "scope guard: tend-$SKILL — every changed path is in scope"
+            exit 0
+          fi
+
+          for path in "${bad[@]}"; do
+            echo "::error file=$path::tend-$SKILL may not change $path"
+          done
+          git diff --stat "$BASE_SHA" -- "${bad[@]}" || true
+          echo "::error::tend-$SKILL left ${#bad[@]} out-of-scope path(s) — nothing committed, no PR opened"
+          if [ "$SKILL" = tests ]; then
+            echo "::notice::a changed source file after tend-tests is usually a run that stopped between its temporary break and the restore"
+          fi
+          exit 1
 
       - name: Steward — branch, commit, push, open PR
         env:
