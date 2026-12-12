@@ -41,6 +41,7 @@ Before writing, answer:
 1. Does a test file already cover this module? If yes, add to it; only create a new file if none exists, following the repo's naming convention.
 2. Am I matching the repo's own DI/mock convention — not inventing a new one? If the repo has no established convention yet, use the test runner's simplest built-in mock and say so explicitly.
 3. Does the test cover a real happy path AND a real edge/error path — not two variations of the same happy path?
+4. Does each assertion check the parts — the returned fields, the argument passed — against literal expected values, not a length or a call count alone? A total holds while the parts are wrong.
 
 Baseline verify: run the test suite before writing; note any pre-existing failures so you don't misattribute them later.
 
@@ -54,11 +55,15 @@ It checks that the test file actually references the target function and contain
 
 If the validator **cannot run** (no `node`, script missing, usage error), continue but report the test as `⚠ unvalidated — validator unavailable: <reason>`. A **rejection** always blocks: fix the test, re-run. Both exit `1`; distinguish by the error text.
 
-Size budget: one function, one test file (new or appended-to) per run. **Never touch source files.** A coverage gap is not license to refactor the function under test — that's `tend-refactor`'s job. If the function is genuinely untestable as written (hidden module-level state, no seam at all), report that as the finding instead of changing it.
+Size budget: one function, one test file (new or appended-to) per run. **Never change source files** — the one exception is §4's temporary break, restored before the diff is shown. A coverage gap is not license to refactor the function under test — that's `tend-refactor`'s job. If the function is genuinely untestable as written (hidden module-level state, no seam at all), report that as the finding instead of changing it.
 
 ## 4. Verify & present
 
-Run the test suite — abort only if *your* new test fails or breaks another test; pre-existing failures are not yours to fix here. Run the validator once more as a final check. Show the diff. STOP — do not commit, do not open a PR.
+Run the new test file with the runner directly (e.g. `vitest run <file>`): a package `test` script that chains suites hands extra arguments to its last command only. Then run the test suite — abort only if *your* new test fails or breaks another test; pre-existing failures are not yours to fix here.
+
+**Prove it bites.** A test written after the code never went red. Make the smallest plausible break in the target function with Edit — invert a comparison, drop a guard, return a constant — and run the new test file: it must fail, for that reason. Restore the function with Edit, then `git diff --quiet -- <source file>` must succeed; if it does not, stop and report the tree as left. A test that passes against the break asserts nothing — strengthen it and break again. Report `Mutation: <what> → <test> failed: <message>`.
+
+Run the validator once more as a final check. Show the diff and each check as `ran: <command> → <result>`, `not run: <check> — <why>`, or `⚠ unvalidated — validator unavailable: <reason>`. STOP — do not commit, do not open a PR.
 
 ## NEVER
 

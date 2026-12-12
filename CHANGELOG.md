@@ -2,6 +2,22 @@
 
 All notable changes to this project are documented here. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning follows [SemVer](https://semver.org/).
 
+## [0.8.0] - 2026-12-12
+
+### Added
+
+- `tend-tests`: a "Prove it bites" step. After the new test passes, the skill makes one small temporary break in the target function, confirms the new test fails for that reason, restores the function, and checks with `git diff --quiet` that the source file is back to its committed state. A test that passes against the break is strengthened and tried again. The result is reported as a `Mutation:` line.
+- `tend-tests`: a fourth pre-write question — each assertion checks the parts (returned fields, arguments passed) against literal expected values, not a length or a call count alone.
+- `tend-tests`: the final report lists each check as `ran`, `not run`, or `⚠ unvalidated`.
+- `tend-a11y`, `tend-docs`, `tend-refactor`, `tend-security`: the output ends with a `Siblings: <path:line …> | none` line listing same-shape hits the scan already produced and this run left alone. No extra search is run for it.
+- `tend-refactor`: `component-extraction` findings name, per replaced call site, the existing test that renders it, or mark it `render unverified: <route>`; unverified routes are listed in the finding block.
+
+### Changed
+
+- `tend-a11y`, `tend-perf`, `tend-refactor`, `tend-security`, `tend-tests`: affected test files are run with the test runner directly (e.g. `vitest run <file>`). A package `test` script that chains suites passes extra arguments to its last command only, so `<pm> test <file>` can run every suite.
+- `tend-docs`: the closing check also runs once against the committed doc (`git show HEAD:<doc>`). It must show the drift there and not in the working tree; a check that is quiet on both was never aimed at the drift.
+- `tend-tests`: "never touch source files" now has one stated exception, the temporary break above, which is restored before the diff is shown.
+
 ## [0.7.0] - 2026-08-14
 
 ### Changed
@@ -29,6 +45,7 @@ All notable changes to this project are documented here. Format follows [Keep a 
 
 - Initial release: tend-onboard, tend-security, tend-perf, tend-refactor, tend-a11y, tend-tests, and tend-docs skills.
 
+[0.8.0]: https://github.com/robcsaszar/tend/releases/tag/v0.8.0
 [0.7.0]: https://github.com/robcsaszar/tend/releases/tag/v0.7.0
 [0.6.0]: https://github.com/robcsaszar/tend/releases/tag/v0.6.0
 [0.5.0]: https://github.com/robcsaszar/tend/releases/tag/v0.5.0

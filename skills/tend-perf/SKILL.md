@@ -42,7 +42,7 @@ Answer all three before editing: (1) exact file:line, (2) the concrete mechanism
 
 ## 4. Verify & present
 
-- Re-run `typecheck` + `lint` + affected tests. Abort if your change introduces NEW failures (pre-existing ones aren't yours).
+- Re-run `typecheck` + `lint` + affected tests — run each affected test file with the runner directly (e.g. `vitest run <file>`) — a package `test` script that chains suites hands extra arguments to its last command only, so `<pm> test <file>` can run everything. Abort if your change introduces NEW failures (pre-existing ones aren't yours).
 - Show the **diff** + a one-sentence provable-improvement claim citing a concrete mechanism ("removes O(n²) loop over game sessions", "eliminates redundant DB query on every SSE heartbeat") — not a vague "improves performance" note. **STOP — do not commit.** You review and commit.
 
 ## NEVER

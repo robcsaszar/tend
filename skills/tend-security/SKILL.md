@@ -43,10 +43,10 @@ Answer all three before editing: (1) exact file:line, (2) concrete exploit path,
 
 ## 4. Verify & present
 
-- Re-run `typecheck` + `lint` + affected tests. Abort if your change introduces NEW failures (pre-existing ones aren't yours).
+- Re-run `typecheck` + `lint` + affected tests — run each affected test file with the runner directly (e.g. `vitest run <file>`) — a package `test` script that chains suites hands extra arguments to its last command only, so `<pm> test <file>` can run everything. Abort if your change introduces NEW failures (pre-existing ones aren't yours).
 - Run `node scripts/validate-finding.mjs` — machine-check the finding (file exists, line matches, evidence present).
 - If the validator **rejects** the finding, stop and fix the finding — never proceed on a rejection. If the validator **cannot run** (no `node`, script or schema missing, usage error), continue but label the finding `⚠ unvalidated — validator unavailable: <reason>`; an unvalidated security finding reported as validated is worse than no finding. Both exit `1`; distinguish by the error text.
-- Show the **diff** + a finding block (severity, file:line, exploit, fix, how to verify). **STOP — do not commit.** You review and commit.
+- Show the **diff** + a finding block (severity, file:line, exploit, fix, how to verify) + `Siblings: <path:line …> | none` — same-shape hits the scan already produced and this run left alone, so the next run starts there; no extra search. **STOP — do not commit.** You review and commit.
 
 ## NEVER
 
