@@ -6,10 +6,11 @@ All notable changes to this project are documented here. Format follows [Keep a 
 
 ### Added
 
-- `tend-tests`: a "Prove it bites" step. After the new test passes, the skill makes one small temporary break in the target function, confirms the new test fails for that reason, restores the function, and checks with `git diff --quiet` that the source file is back to its committed state. A test that passes against the break is strengthened and tried again. The result is reported as a `Mutation:` line.
+- `tend-tests`: a "Prove it bites" step. After the new test passes, the skill makes one small temporary break in the target function, confirms the new test fails for that reason, restores the function, and checks with `git status --porcelain` that the source file is back to its committed state. The step is skipped, and reported as `not run`, when the source file is untracked or already has uncommitted edits. A test that passes against the break is strengthened and tried again. The result is reported as a `Mutation:` line.
 - `tend-tests`: a fourth pre-write question — each assertion checks the parts (returned fields, arguments passed) against literal expected values, not a length or a call count alone.
 - `tend-tests`: the final report lists each check as `ran`, `not run`, or `⚠ unvalidated`.
 - `tend-a11y`, `tend-docs`, `tend-refactor`, `tend-security`: the output ends with a `Siblings: <path:line …> | none` line listing same-shape hits the scan already produced and this run left alone. No extra search is run for it.
+- Sweep template (`tend-onboard/assets/tend-sweep.yml`): a scope guard step. Before anything is staged, plain shell fails the job when a `tend-tests` run changed or added a path that is not a test file (`*.test.*`, `*.spec.*`, or under `tests/`, `test/`, `__tests__/`), or a `tend-docs` run changed a path under `src/`. A `tend-tests` run interrupted between its temporary break and the restore can no longer have the broken source file committed into a sweep PR. Existing installs get the guard by re-running `/tend-onboard` or copying the step.
 - `tend-refactor`: `component-extraction` findings name, per replaced call site, the existing test that renders it, or mark it `render unverified: <route>`; unverified routes are listed in the finding block.
 
 ### Changed

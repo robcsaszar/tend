@@ -82,6 +82,13 @@ This is not a return to the unattended fleet this pack was built to replace. Bac
 - **Per-skill duplicate guard** — while a `tend/<skill>-*` PR is open, that skill doesn't run again.
 - **Humans merge** — the workflow does nothing after opening the PR.
 
+One more check sits between the skill and the commit. `tend-tests` breaks its target function on purpose to prove the new test fails, then restores it. A run that stops in between would leave that break in the tree. So before anything is staged, a shell step (no model) lists every path that differs from the checked-out commit, plus every untracked file, and fails the job if one is outside what the skill may write:
+
+- `tend-tests` — test files only: a name matching `*.test.*` or `*.spec.*`, or any file under a `tests/`, `test/`, or `__tests__/` directory.
+- `tend-docs` — nothing under a `src/` directory.
+
+A failed guard commits nothing and opens no PR; the run shows as failed, with the offending paths in its log. If your tests live somewhere those patterns miss, edit the patterns in your copy of the workflow. The other four scanners write source by design and are not path-checked.
+
 Setup beyond the file itself: an `ANTHROPIC_API_KEY` (or `CLAUDE_CODE_OAUTH_TOKEN`) repo secret, and `/tend-onboard`'s `.claude/tend/config.yaml` committed so sweeps run sharpened rather than core-tier. Note: PRs opened with the default `GITHUB_TOKEN` won't trigger your own PR CI — see the template header for the PAT workaround.
 
 ## Safety
