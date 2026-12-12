@@ -52,7 +52,7 @@ Never touch off-limits paths. If the real fix would require touching one, stop a
 
 ## 4. Verify & present
 
-Re-run lint/typecheck (and tests, if you ran them in step 3) — abort only if *your* change introduces a new failure; pre-existing failures are not yours to fix here. Show the diff. STOP — do not commit, do not open a PR.
+Re-run lint/typecheck (and tests, if you ran them in step 3 — run each affected test file with the runner directly (e.g. `vitest run <file>`) — a package `test` script that chains suites hands extra arguments to its last command only, so `<pm> test <file>` can run everything) — abort only if *your* change introduces a new failure; pre-existing failures are not yours to fix here. Show the diff and `Siblings: <path:line …> | none` — same-shape hits the scan already produced and this run left alone, so the next run starts there; no extra search. STOP — do not commit, do not open a PR.
 
 ## NEVER
 

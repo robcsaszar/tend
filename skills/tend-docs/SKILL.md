@@ -61,7 +61,7 @@ Size budget: ≤30 lines changed, one drift per run.
 
 ## 4. Verify & present
 
-Re-run the exact glob/grep check that surfaced the drift, to confirm it's now closed (e.g. re-diff the doc listing against the artifact glob). Show the diff. STOP — do not commit, do not open a PR.
+Re-run the exact glob/grep check that surfaced the drift, to confirm it's now closed (e.g. re-diff the doc listing against the artifact glob) — and once against the committed doc (`git show HEAD:<doc>`): it must show the drift there and not in the tree. A check that is quiet on both was never aimed at the drift. Show the diff and `Siblings: <path:line …> | none` — same-shape hits the scan already produced and this run left alone, so the next run starts there; no extra search. STOP — do not commit, do not open a PR.
 
 ## NEVER
 

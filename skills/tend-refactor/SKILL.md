@@ -43,7 +43,7 @@ Answer all three before editing — the proof standard is kind-specific:
 
 - **dead-code-removal:** (1) exact file:line, (2) grep evidence of duplication/deprecation — 2+ call sites minimum, (3) the minimal fix.
 - **type-tightening:** (1) exact file:line, (2) the existing type/interface reused, or why the shape is unambiguous from context with no guessing — confirmed by the project's typecheck passing, (3) the minimal fix.
-- **component-extraction:** (1) file:line for every verified instance (2+, all actually read — not a sample), (2) what varies between them (the props) vs. what's structurally identical, (3) the new component plus the replacement diff.
+- **component-extraction:** (1) file:line for every verified instance (2+, all actually read — not a sample), (2) what varies between them (the props) vs. what's structurally identical, (3) the new component plus the replacement diff, (4) per replaced call site, the existing test that renders it, or `render unverified: <route>` — "no visual change" is a claim until something rendered both sides.
 
 Can't answer all three for the tier you're in → skip it, find another candidate (or drop to the next tier, or stop).
 
@@ -53,10 +53,10 @@ Can't answer all three for the tier you're in → skip it, find another candidat
 
 ## 4. Verify & present
 
-- Re-run `typecheck` + `lint` + affected tests. Abort if your change introduces NEW failures (pre-existing ones aren't yours).
+- Re-run `typecheck` + `lint` + affected tests — run each affected test file with the runner directly (e.g. `vitest run <file>`) — a package `test` script that chains suites hands extra arguments to its last command only, so `<pm> test <file>` can run everything. Abort if your change introduces NEW failures (pre-existing ones aren't yours).
 - Run `node scripts/validate-finding.mjs` — machine-check the finding (file(s) exist, line(s) match, evidence present, instance count enforced for `component-extraction`).
 - If the validator **rejects** the finding, stop and fix the finding — never proceed on a rejection. If the validator **cannot run** (no `node`, script or schema missing, usage error), continue but label the finding `⚠ unvalidated — validator unavailable: <reason>` so it is never mistaken for a machine-checked one. Both exit `1`; distinguish by the error text.
-- Show the **diff** + a finding block (kind, file:line, evidence, fix, how to verify). **STOP — do not commit.** You review and commit.
+- Show the **diff** + a finding block (kind, file:line, evidence, fix, how to verify, every `render unverified` route) + `Siblings: <path:line …> | none` — same-shape hits the scan already produced and this run left alone, so the next run starts there; no extra search. **STOP — do not commit.** You review and commit.
 
 ## NEVER
 
