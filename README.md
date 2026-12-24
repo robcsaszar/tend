@@ -95,6 +95,8 @@ Setup beyond the file itself: an `ANTHROPIC_API_KEY` (or `CLAUDE_CODE_OAUTH_TOKE
 
 `tend-onboard`, `tend-security`, `tend-tests`, and `tend-refactor` ship small validator scripts. Read [SAFETY.md](SAFETY.md) for what each one does.
 
+The rest of my skills and agents are listed at [nhg.design/skills](https://nhg.design/skills).
+
 ## License
 
 [MIT](LICENSE) © Rob Csaszar
